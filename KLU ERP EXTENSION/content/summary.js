@@ -118,13 +118,13 @@ const SummaryRenderer = {
                 badge
             );
 
-            if (course.simMiss > 0 && course.simulatedPercentage !== null) {
+            if (course.simPresent > 0 && course.simulatedPercentage !== null) {
                 const simBadge = document.createElement("span");
                 const simPct = Number(course.simulatedPercentage) || 0;
                 simBadge.className = `attendance-summary klu-sim-badge ${
                     simPct >= targetThreshold ? "attendance-ok" : "attendance-low"
                 }`;
-                simBadge.textContent = `After -${course.simMiss} cls: ${simPct}%`;
+                simBadge.textContent = `After +${course.simPresent} cls: ${simPct}%`;
                 courseNameCell.appendChild(simBadge);
             }
 

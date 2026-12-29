@@ -14,9 +14,9 @@
 
     const TARGET_OPTIONS = [85, 75, 65];
 
-    const LEAVE_OPTIONS = [0, 1, 2, 3, 5];
+    const PRESENT_OPTIONS = [0, 1, 2, 3, 5];
 
-    let simMissCount = 0;
+    let simPresentCount = 0;
 
     let lastDataSignature =
         null;
@@ -102,30 +102,52 @@
         targetRow.appendChild(customInput);
         bar.appendChild(targetRow);
 
-        const leaveWrap = document.createElement("div");
-        leaveWrap.className = "klu-bar-group";
-        const leaveLbl = document.createElement("span");
-        leaveLbl.className = "klu-target-label";
-        leaveLbl.textContent = "Plan Leave:";
-        leaveWrap.appendChild(leaveLbl);
+        const presentWrap = document.createElement("div");
+        presentWrap.className = "klu-bar-group";
+        const presentLbl = document.createElement("span");
+        presentLbl.className = "klu-target-label";
+        presentLbl.textContent = "Plan Present:";
+        presentWrap.appendChild(presentLbl);
 
-        LEAVE_OPTIONS.forEach((cnt) => {
-            const lBtn = document.createElement("button");
-            lBtn.type = "button";
-            lBtn.textContent = cnt === 0 ? "Now" : `-${cnt} cls`;
-            lBtn.dataset.cnt = String(cnt);
-            lBtn.className = `klu-target-btn${cnt === simMissCount ? " active" : ""}`;
-            lBtn.addEventListener("click", () => {
-                simMissCount = cnt;
-                leaveWrap.querySelectorAll("[data-cnt]").forEach((b) => {
+        const customPresentInput = document.createElement("input");
+        customPresentInput.type = "number";
+        customPresentInput.min = "0";
+        customPresentInput.max = "200";
+        customPresentInput.placeholder = "+Classes";
+        customPresentInput.title = "Enter custom number of classes to attend";
+        customPresentInput.className = "klu-target-input";
+
+        PRESENT_OPTIONS.forEach((cnt) => {
+            const pBtn = document.createElement("button");
+            pBtn.type = "button";
+            pBtn.textContent = cnt === 0 ? "Now" : `+${cnt} cls`;
+            pBtn.dataset.cnt = String(cnt);
+            pBtn.className = `klu-target-btn${cnt === simPresentCount ? " active" : ""}`;
+            pBtn.addEventListener("click", () => {
+                simPresentCount = cnt;
+                customPresentInput.value = "";
+                presentWrap.querySelectorAll("[data-cnt]").forEach((b) => {
                     b.classList.toggle("active", Number(b.dataset.cnt) === cnt);
                 });
                 lastDataSignature = null;
                 handleAttendanceTable(true);
             });
-            leaveWrap.appendChild(lBtn);
+            presentWrap.appendChild(pBtn);
         });
-        bar.appendChild(leaveWrap);
+
+        customPresentInput.addEventListener("input", () => {
+            const raw = customPresentInput.value.trim();
+            const val = raw === "" ? 0 : Math.max(0, Math.min(200, Math.floor(Number(raw))));
+            if (!Number.isFinite(val)) return;
+            simPresentCount = val;
+            presentWrap.querySelectorAll("[data-cnt]").forEach((b) => {
+                b.classList.toggle("active", Number(b.dataset.cnt) === val);
+            });
+            lastDataSignature = null;
+            handleAttendanceTable(true);
+        });
+        presentWrap.appendChild(customPresentInput);
+        bar.appendChild(presentWrap);
 
         const note = document.createElement("span");
         note.className = "klu-target-note";
@@ -223,7 +245,7 @@
 
         const targetThreshold = getTargetThreshold();
         const currentSignature =
-            `${targetThreshold}|${simMissCount}|${getDataSignature(rows)}`;
+            `${targetThreshold}|${simPresentCount}|${getDataSignature(rows)}`;
 
         if (
             !force &&
@@ -267,7 +289,7 @@
                 AttendanceCalculator.calculate(
                     groupedCourses,
                     targetThreshold,
-                    simMissCount
+                    simPresentCount
                 );
 
             if (

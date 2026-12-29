@@ -59,10 +59,10 @@ const AttendanceCalculator = (() => {
         return Math.max(0, Math.ceil(needed));
     }
 
-    function calculate(courses, threshold = DEFAULT_THRESHOLD, missCount = 0) {
+    function calculate(courses, threshold = DEFAULT_THRESHOLD, presentCount = 0) {
         const num = Number(threshold);
         const target = Number.isFinite(num) && num >= 1 && num <= 99 ? num : DEFAULT_THRESHOLD;
-        const simMiss = Math.max(0, Math.min(20, Math.floor(Number(missCount) || 0)));
+        const simPresent = Math.max(0, Math.min(200, Math.floor(Number(presentCount) || 0)));
 
         return courses.map(course => {
 
@@ -151,13 +151,13 @@ const AttendanceCalculator = (() => {
                 Math.ceil(rawPercentage);
 
             let simulatedPercentage = null;
-            if (simMiss > 0 && weightedConducted > 0) {
-                const extraConducted = calculatedComponents.reduce(
-                    (sum, c) => sum + c.weight * simMiss,
+            if (simPresent > 0 && weightedConducted > 0) {
+                const extraAttended = calculatedComponents.reduce(
+                    (sum, c) => sum + c.weight * simPresent,
                     0
                 );
                 const simRaw =
-                    (weightedAttended / (weightedConducted + extraConducted)) * 100;
+                    ((weightedAttended + extraAttended) / (weightedConducted + extraAttended)) * 100;
                 simulatedPercentage = Math.ceil(simRaw);
             }
 
@@ -238,7 +238,7 @@ const AttendanceCalculator = (() => {
                 recover,
                 isBelowTarget: rawPercentage < target,
                 simulatedPercentage,
-                simMiss
+                simPresent
 
             };
 
