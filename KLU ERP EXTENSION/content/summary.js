@@ -173,7 +173,7 @@ const SummaryRenderer = {
                 Object.entries(
                     mapToRender
                 ).forEach(
-                    ([type, count]) => {
+                    ([type, count], idx) => {
 
                         const typeName =
                             TYPE_NAMES[type] ||
@@ -182,6 +182,8 @@ const SummaryRenderer = {
 
                         const classText =
                             count === 1 ? "class" : "classes";
+
+                        const prefix = idx > 0 ? "or " : "";
 
 
                         const bunkLine =
@@ -192,8 +194,8 @@ const SummaryRenderer = {
 
                         bunkLine.textContent =
                             isBelow
-                                ? `${count} ${typeName} ${classText} continuously`
-                                : `${count} ${typeName} ${classText}`;
+                                ? `${prefix}${count} ${typeName} ${classText} continuously`
+                                : `${prefix}${count} ${typeName} ${classText}`;
 
 
                         bunkInfo.appendChild(
