@@ -5,6 +5,8 @@ const TYPE_NAMES = {
     S: "Skill"
 };
 
+const courseSimState = {};
+
 
 const SummaryRenderer = {
 
@@ -16,7 +18,7 @@ const SummaryRenderer = {
         rows.forEach(row => {
 
             row.querySelectorAll(
-                ".attendance-summary, .attendance-bunk"
+                ".attendance-summary, .attendance-bunk, .klu-course-sim"
             ).forEach(element => {
 
                 element.remove();
@@ -206,6 +208,98 @@ const SummaryRenderer = {
                     bunkInfo
                 );
 
+            }
+
+            if (Array.isArray(course.components) && course.components.length > 0 && course.weightedConducted > 0) {
+                const code = course.courseCode || "course";
+                if (!courseSimState[code]) courseSimState[code] = {};
+                const simBox = document.createElement("div");
+                simBox.className = "klu-course-sim";
+
+                const simHeader = document.createElement("div");
+                simHeader.className = "klu-sim-title";
+                simHeader.textContent = "Bunk this subject (LTPS):";
+                simBox.appendChild(simHeader);
+
+                const simRow = document.createElement("div");
+                simRow.className = "klu-sim-row";
+
+                const resultEl = document.createElement("div");
+                resultEl.className = "klu-sim-result";
+
+                const updateCourseSim = () => {
+                    const state = courseSimState[code] || {};
+                    let extraConducted = 0;
+                    const parts = [];
+                    course.components.forEach((comp) => {
+                        const miss = Math.max(0, Number(state[comp.type] || 0));
+                        if (miss > 0) {
+                            extraConducted += comp.weight * miss;
+                            parts.push(`${comp.type}×${miss}`);
+                        }
+                    });
+                    if (extraConducted === 0) {
+                        resultEl.textContent = "";
+                        resultEl.className = "klu-sim-result";
+                        return;
+                    }
+                    const simPct = Math.ceil((course.weightedAttended / (course.weightedConducted + extraConducted)) * 100);
+                    resultEl.textContent = `Miss ${parts.join(", ")} → ${simPct}%`;
+                    resultEl.className = `klu-sim-result visible ${
+                        simPct >= targetThreshold ? "ok" : "low"
+                    }`;
+                };
+
+                course.components.forEach((comp) => {
+                    const chip = document.createElement("div");
+                    chip.className = "klu-sim-chip";
+
+                    const lbl = document.createElement("span");
+                    lbl.className = "klu-sim-type";
+                    lbl.textContent = comp.type;
+                    lbl.title = TYPE_NAMES[comp.type] || comp.type;
+
+                    const minus = document.createElement("button");
+                    minus.type = "button";
+                    minus.className = "klu-sim-step";
+                    minus.textContent = "−";
+
+                    const valSpan = document.createElement("span");
+                    valSpan.className = "klu-sim-val";
+                    valSpan.textContent = String(courseSimState[code][comp.type] || 0);
+
+                    const plus = document.createElement("button");
+                    plus.type = "button";
+                    plus.className = "klu-sim-step";
+                    plus.textContent = "+";
+
+                    minus.addEventListener("click", (ev) => {
+                        ev.stopPropagation();
+                        const next = Math.max(0, Number(courseSimState[code][comp.type] || 0) - 1);
+                        courseSimState[code][comp.type] = next;
+                        valSpan.textContent = String(next);
+                        updateCourseSim();
+                    });
+
+                    plus.addEventListener("click", (ev) => {
+                        ev.stopPropagation();
+                        const next = Math.min(25, Number(courseSimState[code][comp.type] || 0) + 1);
+                        courseSimState[code][comp.type] = next;
+                        valSpan.textContent = String(next);
+                        updateCourseSim();
+                    });
+
+                    chip.appendChild(lbl);
+                    chip.appendChild(minus);
+                    chip.appendChild(valSpan);
+                    chip.appendChild(plus);
+                    simRow.appendChild(chip);
+                });
+
+                simBox.appendChild(simRow);
+                simBox.appendChild(resultEl);
+                updateCourseSim();
+                courseNameCell.appendChild(simBox);
             }
 
         });

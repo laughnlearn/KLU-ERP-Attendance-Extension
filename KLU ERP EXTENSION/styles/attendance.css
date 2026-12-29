@@ -144,6 +144,97 @@
     font-size: 11px;
 }
 
+.klu-course-sim {
+    margin-top: 6px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.klu-sim-title {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #475569;
+    margin-bottom: 4px;
+}
+
+.klu-sim-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.klu-sim-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 5px;
+    border-radius: 7px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.klu-sim-type {
+    color: #a61c3c;
+    font-weight: 800;
+    margin-right: 2px;
+}
+
+.klu-sim-step {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.klu-sim-step:hover {
+    background: #e2e8f0;
+}
+
+.klu-sim-val {
+    min-width: 14px;
+    text-align: center;
+    color: #0f172a;
+    font-weight: 800;
+}
+
+.klu-sim-result {
+    display: none;
+    margin-top: 5px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.klu-sim-result.visible {
+    display: inline-block;
+}
+
+.klu-sim-result.ok {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.klu-sim-result.low {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
 .klu-hub-tt-banner {
     display: flex;
     flex-wrap: wrap;
