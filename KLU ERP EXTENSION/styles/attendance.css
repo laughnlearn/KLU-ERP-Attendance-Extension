@@ -1,0 +1,53 @@
+.attendance-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.attendance-ok {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    border: 1px solid #a7f3d0 !important;
+}
+
+.attendance-warn {
+    background: #fffbeb !important;
+    color: #b45309 !important;
+    border: 1px solid #fde68a !important;
+}
+
+.attendance-low {
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca !important;
+}
+
+.attendance-bunk {
+    display: block;
+    margin-top: 6px;
+    padding: 6px 9px;
+    border-radius: 10px;
+    background: #faf8f5 !important;
+    border: 1px solid #e7e5e4 !important;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #292524;
+}
+
+.attendance-bunk-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #a61c3c;
+    margin-bottom: 2px;
+}

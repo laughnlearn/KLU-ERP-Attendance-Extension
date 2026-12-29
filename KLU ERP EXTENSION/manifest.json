@@ -1,0 +1,37 @@
+{
+    "manifest_version": 3,
+
+    "name": "KLU ERP Attendance",
+
+    "version": "1.0.0",
+
+    "description": "Auto-calculates KLU ERP attendance %, bunkable classes, and course summaries directly inside KLU NewERP.",
+
+    "icons": {
+        "16": "icons/icon1.png",
+        "32": "icons/icon2.png",
+        "48": "icons/icon3.png",
+        "128": "icons/icon4.png"
+    },
+
+    "content_scripts": [
+        {
+            "matches": [
+                "https://newerp.kluniversity.in/*"
+            ],
+
+            "css": [
+                "styles/attendance.css"
+            ],
+
+            "js": [
+                "content/attendance-reader.js",
+                "content/attendance-parser.js",
+                "content/course.js",
+                "content/attendance-calculator.js",
+                "content/summary.js",
+                "content/content.js"
+            ]
+        }
+    ]
+}
