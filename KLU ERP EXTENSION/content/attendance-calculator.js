@@ -60,7 +60,8 @@ const AttendanceCalculator = (() => {
     }
 
     function calculate(courses, threshold = DEFAULT_THRESHOLD) {
-        const target = [85, 75, 65].includes(Number(threshold)) ? Number(threshold) : DEFAULT_THRESHOLD;
+        const num = Number(threshold);
+        const target = Number.isFinite(num) && num >= 1 && num <= 99 ? num : DEFAULT_THRESHOLD;
 
         return courses.map(course => {
 

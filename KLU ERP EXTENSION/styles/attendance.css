@@ -64,14 +64,17 @@
 
 .klu-target-bar {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 5px;
     margin-left: 8px;
-    padding: 3px 6px;
+    margin-top: 4px;
+    padding: 4px 8px;
     border-radius: 8px;
     background: #f8fafc;
     border: 1px solid #cbd5e1;
     vertical-align: middle;
+    max-width: 100%;
 }
 
 .klu-target-label {
@@ -100,6 +103,22 @@
 .klu-target-btn.active {
     background: #a61c3c;
     color: #ffffff;
+    border-color: #a61c3c;
+}
+
+.klu-target-input {
+    width: 78px;
+    padding: 4px 7px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 700;
+    outline: none;
+}
+
+.klu-target-input:focus {
     border-color: #a61c3c;
 }
 

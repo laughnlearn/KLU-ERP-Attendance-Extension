@@ -20,7 +20,7 @@
     function getTargetThreshold() {
         try {
             const val = Number(localStorage.getItem(TARGET_STORAGE_KEY));
-            if (TARGET_OPTIONS.includes(val)) return val;
+            if (Number.isFinite(val) && val >= 1 && val <= 99) return val;
         } catch {}
         return 85;
     }
@@ -62,6 +62,7 @@
             btn.className = `klu-target-btn${pct === activeVal ? " active" : ""}`;
             btn.addEventListener("click", () => {
                 setTargetThreshold(pct);
+                customInput.value = "";
                 bar.querySelectorAll(".klu-target-btn").forEach((b) => {
                     b.classList.toggle("active", Number(b.dataset.pct) === pct);
                 });
@@ -70,6 +71,28 @@
             });
             bar.appendChild(btn);
         });
+
+        const customInput = document.createElement("input");
+        customInput.type = "number";
+        customInput.min = "1";
+        customInput.max = "99";
+        customInput.placeholder = "Custom %";
+        customInput.title = "Enter any target % (1–99)";
+        customInput.className = "klu-target-input";
+        if (!TARGET_OPTIONS.includes(activeVal)) {
+            customInput.value = String(activeVal);
+        }
+        customInput.addEventListener("input", () => {
+            const val = Number(customInput.value);
+            if (!Number.isFinite(val) || val < 1 || val > 99) return;
+            setTargetThreshold(val);
+            bar.querySelectorAll(".klu-target-btn").forEach((b) => {
+                b.classList.toggle("active", Number(b.dataset.pct) === val);
+            });
+            lastDataSignature = null;
+            handleAttendanceTable(true);
+        });
+        bar.appendChild(customInput);
 
         const note = document.createElement("span");
         note.className = "klu-target-note";
