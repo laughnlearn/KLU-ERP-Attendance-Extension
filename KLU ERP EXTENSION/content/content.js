@@ -358,9 +358,9 @@
 
         } catch (error) {
 
-            console.error(
-                "Attendance: Processing failed:",
-                error
+            console.warn(
+                "Attendance: Processing skipped:",
+                error?.message || error
             );
 
         } finally {
