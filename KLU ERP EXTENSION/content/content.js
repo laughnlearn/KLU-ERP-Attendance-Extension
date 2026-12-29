@@ -71,6 +71,11 @@
             bar.appendChild(btn);
         });
 
+        const note = document.createElement("span");
+        note.className = "klu-target-note";
+        note.textContent = "Note: 1 class = 50 mins (Lecture, Practical & Skill)";
+        bar.appendChild(note);
+
         resetBtn.insertAdjacentElement("afterend", bar);
     }
 

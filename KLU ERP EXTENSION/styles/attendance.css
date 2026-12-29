@@ -93,6 +93,16 @@
     border-color: #a61c3c;
 }
 
+.klu-target-note {
+    margin-left: 6px;
+    padding-left: 8px;
+    border-left: 1px solid #cbd5e1;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+}
+
 .klu-hub-tt-banner {
     display: flex;
     flex-wrap: wrap;

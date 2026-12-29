@@ -1,7 +1,7 @@
 const TYPE_NAMES = {
     L: "Lecture",
     T: "Tutorial",
-    P: "Pratical",
+    P: "Practical",
     S: "Skill"
 };
 
