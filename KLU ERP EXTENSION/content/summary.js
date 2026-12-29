@@ -104,9 +104,7 @@ const SummaryRenderer = {
                 `attendance-summary ${
                     percentage >= targetThreshold
                         ? "attendance-ok"
-                        : percentage >= Math.max(0, targetThreshold - 10)
-                            ? "attendance-warn"
-                            : "attendance-low"
+                        : "attendance-low"
                 }`;
 
 
