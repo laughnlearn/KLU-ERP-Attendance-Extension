@@ -52,10 +52,13 @@
         bar.id = "klu-target-pct-bar";
         bar.className = "klu-target-bar";
 
+        const targetRow = document.createElement("div");
+        targetRow.className = "klu-bar-group";
+
         const label = document.createElement("span");
         label.className = "klu-target-label";
         label.textContent = "Target:";
-        bar.appendChild(label);
+        targetRow.appendChild(label);
 
         const activeVal = getTargetThreshold();
         TARGET_OPTIONS.forEach((pct) => {
@@ -67,13 +70,13 @@
             btn.addEventListener("click", () => {
                 setTargetThreshold(pct);
                 customInput.value = "";
-                bar.querySelectorAll(".klu-target-btn").forEach((b) => {
+                bar.querySelectorAll("[data-pct]").forEach((b) => {
                     b.classList.toggle("active", Number(b.dataset.pct) === pct);
                 });
                 lastDataSignature = null;
                 handleAttendanceTable(true);
             });
-            bar.appendChild(btn);
+            targetRow.appendChild(btn);
         });
 
         const customInput = document.createElement("input");
@@ -90,21 +93,17 @@
             const val = Number(customInput.value);
             if (!Number.isFinite(val) || val < 1 || val > 99) return;
             setTargetThreshold(val);
-            bar.querySelectorAll(".klu-target-btn").forEach((b) => {
+            bar.querySelectorAll("[data-pct]").forEach((b) => {
                 b.classList.toggle("active", Number(b.dataset.pct) === val);
             });
             lastDataSignature = null;
             handleAttendanceTable(true);
         });
-        bar.appendChild(customInput);
-
-        const note = document.createElement("span");
-        note.className = "klu-target-note";
-        note.textContent = "Note: 1 class = 50 mins (Lecture, Practical & Skill)";
-        bar.appendChild(note);
+        targetRow.appendChild(customInput);
+        bar.appendChild(targetRow);
 
         const leaveWrap = document.createElement("div");
-        leaveWrap.className = "klu-leave-wrap";
+        leaveWrap.className = "klu-bar-group";
         const leaveLbl = document.createElement("span");
         leaveLbl.className = "klu-target-label";
         leaveLbl.textContent = "Plan Leave:";
@@ -118,7 +117,7 @@
             lBtn.className = `klu-target-btn${cnt === simMissCount ? " active" : ""}`;
             lBtn.addEventListener("click", () => {
                 simMissCount = cnt;
-                leaveWrap.querySelectorAll(".klu-target-btn").forEach((b) => {
+                leaveWrap.querySelectorAll("[data-cnt]").forEach((b) => {
                     b.classList.toggle("active", Number(b.dataset.cnt) === cnt);
                 });
                 lastDataSignature = null;
@@ -128,7 +127,18 @@
         });
         bar.appendChild(leaveWrap);
 
-        resetBtn.insertAdjacentElement("afterend", bar);
+        const note = document.createElement("span");
+        note.className = "klu-target-note";
+        note.textContent = "Note: 1 class = 50 mins (Lecture, Practical & Skill)";
+        bar.appendChild(note);
+
+        // Place full-width bar cleanly above the Attendance table instead of squeezed beside Reset
+        const formRow = resetBtn.closest(".row") || resetBtn.closest("form");
+        if (formRow && formRow.parentElement) {
+            formRow.insertAdjacentElement("afterend", bar);
+        } else {
+            resetBtn.insertAdjacentElement("afterend", bar);
+        }
     }
 
     let processingScheduled =
