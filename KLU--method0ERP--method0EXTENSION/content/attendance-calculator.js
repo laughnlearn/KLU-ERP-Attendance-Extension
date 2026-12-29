@@ -1,0 +1,203 @@
+const AttendanceCalculator = (() => {
+
+    const WEIGHTS = {
+        L: 100,
+        T: 100,
+        P: 50,
+        S: 25
+    };
+
+    const THRESHOLD = 85;
+
+    function calculateBunk(
+        weightedAttended,
+        weightedConducted,
+        classWeight
+    ) {
+
+        if (
+            !Number.isFinite(weightedAttended) ||
+            !Number.isFinite(weightedConducted) ||
+            !Number.isFinite(classWeight) ||
+            classWeight <= 0
+        ) {
+            return 0;
+        }
+
+        const maximumBunk =
+            (
+                (weightedAttended * 100) /
+                THRESHOLD -
+                weightedConducted
+            ) / classWeight;
+
+        return Math.max(
+            0,
+            Math.floor(maximumBunk)
+        );
+    }
+
+    function calculate(courses) {
+
+        return courses.map(course => {
+
+            const courseComponents =
+                Array.isArray(course.components)
+                    ? course.components
+                    : [];
+
+            let weightedAttended = 0;
+            let weightedConducted = 0;
+
+            const calculatedComponents = [];
+
+            courseComponents.forEach(component => {
+
+                const type =
+                    String(
+                        component.lectureType || ""
+                    )
+                        .trim()
+                        .toUpperCase();
+
+                const weight =
+                    WEIGHTS[type];
+
+                const conducted =
+                    Number(
+                        component.totalClasses
+                    );
+
+                const attended =
+                    Number(
+                        component.attendedClasses
+                    );
+
+                if (!weight) {
+                    return;
+                }
+
+                if (
+                    !Number.isFinite(conducted) ||
+                    !Number.isFinite(attended) ||
+                    conducted <= 0 ||
+                    attended < 0 ||
+                    attended > conducted
+                ) {
+                    return;
+                }
+
+                const componentWeightedAttended =
+                    attended * weight;
+
+                const componentWeightedConducted =
+                    conducted * weight;
+
+                weightedAttended +=
+                    componentWeightedAttended;
+
+                weightedConducted +=
+                    componentWeightedConducted;
+
+                calculatedComponents.push({
+                    type,
+                    attended,
+                    conducted,
+                    percentage:
+                        (attended / conducted) * 100,
+                    weight,
+                    weightedAttended:
+                        componentWeightedAttended,
+                    weightedConducted:
+                        componentWeightedConducted
+                });
+
+            });
+
+            const rawPercentage =
+                weightedConducted > 0
+                    ? (
+                        weightedAttended /
+                        weightedConducted
+                    ) * 100
+                    : 0;
+
+            const percentage =
+                Math.ceil(rawPercentage);
+
+            const availableTypes =
+                [
+                    ...new Set(
+                        calculatedComponents.map(
+                            component =>
+                                component.type
+                        )
+                    )
+                ];
+
+            const bunking = {};
+
+            availableTypes.forEach(type => {
+
+                bunking[type] =
+                    calculateBunk(
+                        weightedAttended,
+                        weightedConducted,
+                        WEIGHTS[type]
+                    );
+
+            });
+
+            console.log(
+                "Attendance: Course calculation:",
+                {
+                    courseCode:
+                        course.courseCode,
+
+                    courseName:
+                        course.courseName,
+
+                    components:
+                        calculatedComponents,
+
+                    weightedAttended,
+
+                    weightedConducted,
+
+                    rawPercentage,
+
+                    percentage,
+
+                    bunking
+                }
+            );
+
+            return {
+
+                ...course,
+
+                percentage,
+
+                threshold:
+                    THRESHOLD,
+
+                weightedAttended,
+
+                weightedConducted,
+
+                components:
+                    calculatedComponents,
+
+                bunking
+
+            };
+
+        });
+
+    }
+
+    return {
+        calculate
+    };
+
+})();
