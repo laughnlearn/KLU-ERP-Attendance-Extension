@@ -38,6 +38,27 @@ const AttendanceCalculator = (() => {
         );
     }
 
+    function calculateRecover(
+        weightedAttended,
+        weightedConducted,
+        classWeight,
+        threshold = DEFAULT_THRESHOLD
+    ) {
+        if (
+            !Number.isFinite(weightedAttended) ||
+            !Number.isFinite(weightedConducted) ||
+            !Number.isFinite(classWeight) ||
+            classWeight <= 0 ||
+            threshold >= 100
+        ) {
+            return 0;
+        }
+        const needed =
+            (threshold * weightedConducted - weightedAttended * 100) /
+            (classWeight * (100 - threshold));
+        return Math.max(0, Math.ceil(needed));
+    }
+
     function calculate(courses, threshold = DEFAULT_THRESHOLD) {
         const target = [85, 75, 65].includes(Number(threshold)) ? Number(threshold) : DEFAULT_THRESHOLD;
 
@@ -138,11 +159,20 @@ const AttendanceCalculator = (() => {
                 ];
 
             const bunking = {};
+            const recover = {};
 
             availableTypes.forEach(type => {
 
                 bunking[type] =
                     calculateBunk(
+                        weightedAttended,
+                        weightedConducted,
+                        WEIGHTS[type],
+                        target
+                    );
+
+                recover[type] =
+                    calculateRecover(
                         weightedAttended,
                         weightedConducted,
                         WEIGHTS[type],
@@ -191,7 +221,9 @@ const AttendanceCalculator = (() => {
                 components:
                     calculatedComponents,
 
-                bunking
+                bunking,
+                recover,
+                isBelowTarget: rawPercentage < target
 
             };
 

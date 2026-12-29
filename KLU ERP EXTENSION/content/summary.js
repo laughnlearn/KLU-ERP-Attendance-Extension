@@ -119,10 +119,13 @@ const SummaryRenderer = {
             );
 
 
+            const isBelow = Boolean(course.isBelowTarget) && course.recover && Object.keys(course.recover).length > 0;
+            const mapToRender = isBelow ? course.recover : course.bunking;
+
             if (
-                course.bunking &&
+                mapToRender &&
                 Object.keys(
-                    course.bunking
+                    mapToRender
                 ).length > 0
             ) {
 
@@ -133,7 +136,7 @@ const SummaryRenderer = {
 
 
                 bunkInfo.className =
-                    "attendance-bunk";
+                    isBelow ? "attendance-bunk attendance-recover" : "attendance-bunk";
 
 
                 const bunkTitle =
@@ -143,7 +146,9 @@ const SummaryRenderer = {
 
 
                 bunkTitle.textContent =
-                    `Can bunk (${targetThreshold}%):`;
+                    isBelow
+                        ? `Attend next (${targetThreshold}%):`
+                        : `Can bunk (${targetThreshold}%):`;
 
 
                 bunkTitle.className =
@@ -156,7 +161,7 @@ const SummaryRenderer = {
 
 
                 Object.entries(
-                    course.bunking
+                    mapToRender
                 ).forEach(
                     ([type, count]) => {
 
@@ -166,7 +171,7 @@ const SummaryRenderer = {
 
 
                         const classText =
-                            "classes";
+                            count === 1 ? "class" : "classes";
 
 
                         const bunkLine =
@@ -176,7 +181,9 @@ const SummaryRenderer = {
 
 
                         bunkLine.textContent =
-                            `${count} ${typeName} ${classText}`;
+                            isBelow
+                                ? `${count} ${typeName} ${classText} continuously`
+                                : `${count} ${typeName} ${classText}`;
 
 
                         bunkInfo.appendChild(

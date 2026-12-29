@@ -48,8 +48,18 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    color: #a61c3c;
+    color: #047857;
     margin-bottom: 2px;
+}
+
+.attendance-bunk.attendance-recover {
+    background: #fef2f2 !important;
+    border-color: #fecaca !important;
+    color: #7f1d1d;
+}
+
+.attendance-bunk.attendance-recover .attendance-bunk-title {
+    color: #b91c1c;
 }
 
 .klu-target-bar {
