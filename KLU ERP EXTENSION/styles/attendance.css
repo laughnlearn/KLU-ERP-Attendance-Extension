@@ -235,6 +235,29 @@
     border: 1px solid #fecaca;
 }
 
+.klu-copy-btn {
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid #141218;
+    background: #141218;
+    color: #fbbf24;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.klu-copy-btn:hover {
+    background: #27222e;
+}
+
+.klu-copy-btn.copied {
+    background: #047857;
+    border-color: #047857;
+    color: #ffffff;
+}
+
 .klu-hub-tt-banner {
     display: flex;
     flex-wrap: wrap;

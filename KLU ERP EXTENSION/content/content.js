@@ -18,6 +18,8 @@
 
     let simPresentCount = 0;
 
+    let lastCalculatedCourses = [];
+
     let lastDataSignature =
         null;
 
@@ -153,6 +155,32 @@
         note.className = "klu-target-note";
         note.textContent = "Note: 1 class = 50 mins (Lecture, Practical & Skill)";
         bar.appendChild(note);
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "klu-copy-btn";
+        copyBtn.textContent = "Copy Report";
+        copyBtn.addEventListener("click", async () => {
+            if (!lastCalculatedCourses.length) return;
+            const target = getTargetThreshold();
+            const lines = [`KLU Attendance Report (Target: ${target}%)`, ""];
+            lastCalculatedCourses.forEach((c) => {
+                const status = c.isBelowTarget
+                    ? `Attend next: ${Object.entries(c.recover || {}).map(([t, n]) => `${n} ${t}`).join(", ")}`
+                    : `Can bunk: ${Object.entries(c.bunking || {}).map(([t, n]) => `${n} ${t}`).join(", ")}`;
+                lines.push(`• ${c.courseCode} (${c.courseName}): ${c.percentage}% — ${status}`);
+            });
+            try {
+                await navigator.clipboard.writeText(lines.join("\n"));
+                copyBtn.textContent = "Copied! ✓";
+                copyBtn.classList.add("copied");
+                setTimeout(() => {
+                    copyBtn.textContent = "Copy Report";
+                    copyBtn.classList.remove("copied");
+                }, 2000);
+            } catch {}
+        });
+        bar.appendChild(copyBtn);
 
         // Place full-width bar cleanly above the Attendance table instead of squeezed beside Reset
         const formRow = resetBtn.closest(".row") || resetBtn.closest("form");
@@ -297,6 +325,8 @@
             ) {
                 return;
             }
+
+            lastCalculatedCourses = calculatedCourses;
 
             SummaryRenderer.render(
                 calculatedCourses,
