@@ -189,6 +189,26 @@
         } else {
             resetBtn.insertAdjacentElement("afterend", bar);
         }
+
+        ensureCommunityFooter();
+    }
+
+    function ensureCommunityFooter() {
+        if (document.getElementById("klu-lnl-footer")) return;
+        const table = document.querySelector(".grid-view table, table.kv-grid-table, table");
+        if (!table) return;
+        const anchor = table.closest(".panel, .box, .grid-view") || table;
+        const footer = document.createElement("div");
+        footer.id = "klu-lnl-footer";
+        footer.className = "klu-lnl-footer";
+        footer.innerHTML = `
+            <span class="klu-lnl-text">Attendance Calculator made by <strong>LaughNLearn Community</strong></span>
+            <div class="klu-lnl-actions">
+                <a href="https://www.whatsapp.com/channel/0029VahZYatElagxeLkcLD2B" target="_blank" rel="noopener" class="klu-lnl-wa">Join WhatsApp Channel</a>
+                <a href="https://klu-hub.web.app/" target="_blank" rel="noopener" class="klu-lnl-hub">Open KLU Hub</a>
+            </div>
+        `;
+        anchor.insertAdjacentElement("afterend", footer);
     }
 
     let processingScheduled =
