@@ -193,11 +193,12 @@
         ensureCommunityFooter();
     }
 
-    function ensureCommunityFooter() {
+    function ensureCommunityFooter(rows) {
         if (document.getElementById("klu-lnl-footer")) return;
-        const table = document.querySelector(".grid-view table, table.kv-grid-table, table");
+        const sampleRow = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+        const table = sampleRow ? sampleRow.closest("table") : document.querySelector(".kv-grid-table, .grid-view table");
         if (!table) return;
-        const anchor = table.closest(".panel, .box, .grid-view") || table;
+        const anchor = table.closest(".panel, .box") || table.closest(".grid-view") || table.parentElement || table;
         const footer = document.createElement("div");
         footer.id = "klu-lnl-footer";
         footer.className = "klu-lnl-footer";
@@ -278,6 +279,8 @@
 
         const rows =
             AttendanceReader.getRows();
+
+        ensureCommunityFooter(rows);
 
         if (
             !rows ||
