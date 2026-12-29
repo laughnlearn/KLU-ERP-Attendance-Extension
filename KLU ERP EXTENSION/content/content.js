@@ -3,6 +3,12 @@
     const ATTENDANCE_PATH =
         "studentattendance/studentdailyattendance/searchgetinput";
 
+    const TIMETABLE_PATH =
+        "universitymasteracademictimetableview";
+
+    const KLU_HUB_TIMETABLE_URL =
+        "https://klu-hub.web.app/";
+
     const TARGET_STORAGE_KEY =
         "klu_erp_target_pct";
 
@@ -306,7 +312,72 @@
 
     }
 
+    function isTimetablePage() {
+        const url = decodeURIComponent(window.location.href).toLowerCase();
+        return url.includes(TIMETABLE_PATH) || url.includes("individualstudenttimetableget");
+    }
+
+    function findTimetableTable() {
+        const tables = Array.from(document.querySelectorAll("table"));
+        return tables.find((tbl) => {
+            const text = (tbl.innerText || "").toLowerCase();
+            return text.includes("mon") && text.includes("tue") && text.includes("wed");
+        }) || null;
+    }
+
+    function extractTimetableTsv(table) {
+        const rows = Array.from(table.querySelectorAll("tr"));
+        return rows
+            .map((tr) => {
+                const cells = Array.from(tr.querySelectorAll("th, td"));
+                return cells
+                    .map((c) => (c.innerText || c.textContent || "").replace(/\s+/g, " ").trim())
+                    .join("\t");
+            })
+            .filter((line) => line.replace(/\t/g, "").trim().length > 0)
+            .join("\n");
+    }
+
+    function injectTimetableHubBanner() {
+        const table = findTimetableTable();
+        if (!table || document.getElementById("klu-hub-tt-banner")) return;
+
+        const banner = document.createElement("div");
+        banner.id = "klu-hub-tt-banner";
+        banner.className = "klu-hub-tt-banner";
+
+        const info = document.createElement("div");
+        info.className = "klu-hub-tt-info";
+        info.innerHTML = `
+            <span class="klu-hub-tt-title">KLU Hub Live Class Alerts</span>
+            <span class="klu-hub-tt-sub">Add this timetable to KLU Hub to get live class status &amp; phone notifications.</span>
+        `;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "klu-hub-tt-btn";
+        btn.textContent = "Add Timetable to KLU Hub →";
+        btn.addEventListener("click", () => {
+            const tsv = extractTimetableTsv(table);
+            if (!tsv) return;
+            const encoded = btoa(unescape(encodeURIComponent(tsv)));
+            const targetUrl = `${KLU_HUB_TIMETABLE_URL}?importTimetable=${encodeURIComponent(encoded)}#timetable`;
+            window.open(targetUrl, "_blank", "noopener");
+        });
+
+        banner.appendChild(info);
+        banner.appendChild(btn);
+        table.parentElement?.insertBefore(banner, table);
+    }
+
     function init() {
+
+        if (isTimetablePage()) {
+            injectTimetableHubBanner();
+            const ttObserver = new MutationObserver(() => injectTimetableHubBanner());
+            ttObserver.observe(document.body, { childList: true, subtree: true });
+            return;
+        }
 
         if (
             !isAttendancePage()
