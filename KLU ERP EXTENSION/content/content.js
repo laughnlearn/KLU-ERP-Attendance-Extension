@@ -14,6 +14,10 @@
 
     const TARGET_OPTIONS = [85, 75, 65];
 
+    const LEAVE_OPTIONS = [0, 1, 2, 3, 5];
+
+    let simMissCount = 0;
+
     let lastDataSignature =
         null;
 
@@ -98,6 +102,31 @@
         note.className = "klu-target-note";
         note.textContent = "Note: 1 class = 50 mins (Lecture, Practical & Skill)";
         bar.appendChild(note);
+
+        const leaveWrap = document.createElement("div");
+        leaveWrap.className = "klu-leave-wrap";
+        const leaveLbl = document.createElement("span");
+        leaveLbl.className = "klu-target-label";
+        leaveLbl.textContent = "Plan Leave:";
+        leaveWrap.appendChild(leaveLbl);
+
+        LEAVE_OPTIONS.forEach((cnt) => {
+            const lBtn = document.createElement("button");
+            lBtn.type = "button";
+            lBtn.textContent = cnt === 0 ? "Now" : `-${cnt} cls`;
+            lBtn.dataset.cnt = String(cnt);
+            lBtn.className = `klu-target-btn${cnt === simMissCount ? " active" : ""}`;
+            lBtn.addEventListener("click", () => {
+                simMissCount = cnt;
+                leaveWrap.querySelectorAll(".klu-target-btn").forEach((b) => {
+                    b.classList.toggle("active", Number(b.dataset.cnt) === cnt);
+                });
+                lastDataSignature = null;
+                handleAttendanceTable(true);
+            });
+            leaveWrap.appendChild(lBtn);
+        });
+        bar.appendChild(leaveWrap);
 
         resetBtn.insertAdjacentElement("afterend", bar);
     }
@@ -184,7 +213,7 @@
 
         const targetThreshold = getTargetThreshold();
         const currentSignature =
-            `${targetThreshold}|${getDataSignature(rows)}`;
+            `${targetThreshold}|${simMissCount}|${getDataSignature(rows)}`;
 
         if (
             !force &&
@@ -227,7 +256,8 @@
             const calculatedCourses =
                 AttendanceCalculator.calculate(
                     groupedCourses,
-                    targetThreshold
+                    targetThreshold,
+                    simMissCount
                 );
 
             if (

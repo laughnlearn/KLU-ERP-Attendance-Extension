@@ -116,6 +116,16 @@ const SummaryRenderer = {
                 badge
             );
 
+            if (course.simMiss > 0 && course.simulatedPercentage !== null) {
+                const simBadge = document.createElement("span");
+                const simPct = Number(course.simulatedPercentage) || 0;
+                simBadge.className = `attendance-summary klu-sim-badge ${
+                    simPct >= targetThreshold ? "attendance-ok" : "attendance-low"
+                }`;
+                simBadge.textContent = `After -${course.simMiss} cls: ${simPct}%`;
+                courseNameCell.appendChild(simBadge);
+            }
+
 
             const isBelow = Boolean(course.isBelowTarget) && course.recover && Object.keys(course.recover).length > 0;
             const mapToRender = isBelow ? course.recover : course.bunking;

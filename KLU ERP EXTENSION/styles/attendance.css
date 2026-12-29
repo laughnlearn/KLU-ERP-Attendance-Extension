@@ -132,6 +132,20 @@
     white-space: nowrap;
 }
 
+.klu-leave-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 6px;
+    padding-left: 8px;
+    border-left: 1px solid #cbd5e1;
+}
+
+.klu-sim-badge {
+    margin-left: 6px;
+    font-size: 11px;
+}
+
 .klu-hub-tt-banner {
     display: flex;
     flex-wrap: wrap;
