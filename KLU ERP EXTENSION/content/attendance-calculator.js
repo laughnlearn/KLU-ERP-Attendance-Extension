@@ -182,7 +182,7 @@ const AttendanceCalculator = (() => {
                 percentage,
 
                 threshold:
-                    THRESHOLD,
+                    target,
 
                 weightedAttended,
 
